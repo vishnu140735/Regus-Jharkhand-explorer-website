@@ -39,7 +39,7 @@ npm start
 
 `npm start` serves the built site and the API on `PORT` (default `5000`).
 
-Copy `.env.example` to `.env` when you need a custom port, CORS origin, or database directory. SQLite files are created in `backend/data` and are not committed.
+Copy `.env.example` to `.env` when you need a custom port, CORS origin, or database directory. SQLite files are created in `backend/data` (or `DATA_DIR`) and are not committed. The chatbot knowledge base lives in `backend/kb`, separate from the database files.
 
 ### Docker
 
@@ -48,10 +48,10 @@ docker build -t regus .
 docker run --rm -p 5000:5000 -v regus-data:/app/backend/data regus
 ```
 
-Mount a volume on `/app/backend/data` so accounts and bookings survive restarts.
+Mount a volume on `/var/data` so accounts and bookings survive restarts. The image already sets `DATA_DIR=/var/data`.
 
 ### Render
 
 `render.yaml` is included. Create a Render web service from this repo with the Docker runtime. The health check is `/api/health`.
 
-Set `PORT` from the platform (Render injects it). Persist `DATA_DIR` on a disk if you need the SQLite files to last across deploys.
+Render injects `PORT`. The blueprint mounts a 1 GB disk at `/var/data` and points `DATA_DIR` there, so accounts and bookings survive deploys. The knowledge base stays inside the image.
